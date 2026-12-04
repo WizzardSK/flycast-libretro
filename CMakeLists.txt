@@ -179,8 +179,10 @@ if(NINTENDO_SWITCH)
 		# except where __SWITCH2__ says otherwise; GL is GLES from the frontend.
 		add_library(${PROJECT_NAME} SHARED core/emulator.cpp)
 		target_compile_definitions(${PROJECT_NAME} PRIVATE LIBRETRO HAVE_LIBNX HAVE_OIT GLES GLES3 HAVE_OPENGLES HAVE_OPENGLES3)
-		set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "flycast_libretro${LIBRETRO_SUFFIX}" PREFIX "" SUFFIX ".elf")
-		target_link_options(${PROJECT_NAME} PRIVATE "-Wl,--version-script,${CMAKE_CURRENT_SOURCE_DIR}/shell/libretro/link.T" "-Wl,-Bsymbolic")
+		set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "flycast_libretro${LIBRETRO_SUFFIX}" PREFIX "" SUFFIX ".elf" NO_SONAME TRUE)
+		# libounce loads a core only if its DT_SONAME is the NRO's file name
+		target_link_options(${PROJECT_NAME} PRIVATE "-Wl,--version-script,${CMAKE_CURRENT_SOURCE_DIR}/shell/libretro/link.T" "-Wl,-Bsymbolic"
+			"-Wl,-soname,flycast_libretro${LIBRETRO_SUFFIX}.nro")
 	elseif(LIBRETRO)
 		add_library(${PROJECT_NAME} STATIC core/emulator.cpp)
 		target_compile_definitions(${PROJECT_NAME} PRIVATE LIBRETRO HAVE_LIBNX HAVE_OPENGL HAVE_OIT)
