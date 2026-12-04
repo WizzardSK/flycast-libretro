@@ -170,13 +170,18 @@ string(TIMESTAMP BUILD_TIMESTAMP UTC)
 configure_file("${CMAKE_CURRENT_SOURCE_DIR}/core/version.h.in" "${CMAKE_CURRENT_SOURCE_DIR}/core/version.h" @ONLY)
 
 if(NINTENDO_SWITCH)
-	set(USE_VULKAN OFF)
+	# Switch 2: RetroArch runs on Vulkan there (NVK), and a GL-only core is
+	# not loaded under it; libnx has no Vulkan
+	if(NOT NINTENDO_SWITCH2)
+		set(USE_VULKAN OFF)
+	endif()
 	enable_language(ASM)
 
 	if(LIBRETRO AND NINTENDO_SWITCH2)
 		# Switch 2 (libounce): a shared object, made into an NRO by elf2nro.
 		# Its toolchain sets NINTENDO_SWITCH too, so the libnx paths apply
-		# except where __SWITCH2__ says otherwise; GL is GLES from the frontend.
+		# except where __SWITCH2__ says otherwise; GL is GLES from the
+		# frontend, Vulkan the frontend's device (USE_VULKAN).
 		add_library(${PROJECT_NAME} SHARED core/emulator.cpp)
 		target_compile_definitions(${PROJECT_NAME} PRIVATE LIBRETRO HAVE_LIBNX HAVE_OIT GLES GLES3 HAVE_OPENGLES HAVE_OPENGLES3)
 		set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "flycast_libretro${LIBRETRO_SUFFIX}" PREFIX "" SUFFIX ".elf" NO_SONAME TRUE)
