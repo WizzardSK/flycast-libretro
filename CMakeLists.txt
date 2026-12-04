@@ -178,7 +178,7 @@ if(NINTENDO_SWITCH)
 		# Its toolchain sets NINTENDO_SWITCH too, so the libnx paths apply
 		# except where __SWITCH2__ says otherwise; GL is GLES from the frontend.
 		add_library(${PROJECT_NAME} SHARED core/emulator.cpp)
-		target_compile_definitions(${PROJECT_NAME} PRIVATE LIBRETRO HAVE_LIBNX HAVE_OPENGL HAVE_OIT GLES)
+		target_compile_definitions(${PROJECT_NAME} PRIVATE LIBRETRO HAVE_LIBNX HAVE_OPENGL HAVE_OIT GLES GLES3 HAVE_OPENGLES HAVE_OPENGLES3)
 		set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "flycast_libretro${LIBRETRO_SUFFIX}" PREFIX "" SUFFIX ".elf")
 		target_link_options(${PROJECT_NAME} PRIVATE "-Wl,--version-script,${CMAKE_CURRENT_SOURCE_DIR}/shell/libretro/link.T" "-Wl,-Bsymbolic")
 	elseif(LIBRETRO)
