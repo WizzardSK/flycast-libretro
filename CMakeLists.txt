@@ -184,6 +184,9 @@ if(NINTENDO_SWITCH)
 		# frontend, Vulkan the frontend's device (USE_VULKAN).
 		add_library(${PROJECT_NAME} SHARED core/emulator.cpp)
 		target_compile_definitions(${PROJECT_NAME} PRIVATE LIBRETRO HAVE_LIBNX HAVE_OIT GLES GLES3 HAVE_OPENGLES HAVE_OPENGLES3)
+		# vulkan.hpp's loader tool knows no dlopen here; the frontend gives
+		# vkGetInstanceProcAddr
+		target_compile_definitions(${PROJECT_NAME} PRIVATE VULKAN_HPP_ENABLE_DYNAMIC_LOADER_TOOL=0)
 		set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "flycast_libretro${LIBRETRO_SUFFIX}" PREFIX "" SUFFIX ".elf" NO_SONAME TRUE)
 		# libounce loads a core only if its DT_SONAME is the NRO's file name
 		target_link_options(${PROJECT_NAME} PRIVATE "-Wl,--version-script,${CMAKE_CURRENT_SOURCE_DIR}/shell/libretro/link.T" "-Wl,-Bsymbolic"
