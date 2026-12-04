@@ -173,7 +173,15 @@ if(NINTENDO_SWITCH)
 	set(USE_VULKAN OFF)
 	enable_language(ASM)
 
-	if(LIBRETRO)
+	if(LIBRETRO AND NINTENDO_SWITCH2)
+		# Switch 2 (libounce): a shared object, made into an NRO by elf2nro.
+		# Its toolchain sets NINTENDO_SWITCH too, so the libnx paths apply
+		# except where __SWITCH2__ says otherwise; GL is GLES from the frontend.
+		add_library(${PROJECT_NAME} SHARED core/emulator.cpp)
+		target_compile_definitions(${PROJECT_NAME} PRIVATE LIBRETRO HAVE_LIBNX HAVE_OPENGL HAVE_OIT GLES)
+		set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "flycast_libretro${LIBRETRO_SUFFIX}" PREFIX "" SUFFIX ".elf")
+		target_link_options(${PROJECT_NAME} PRIVATE "-Wl,--version-script,${CMAKE_CURRENT_SOURCE_DIR}/shell/libretro/link.T" "-Wl,-Bsymbolic")
+	elseif(LIBRETRO)
 		add_library(${PROJECT_NAME} STATIC core/emulator.cpp)
 		target_compile_definitions(${PROJECT_NAME} PRIVATE LIBRETRO HAVE_LIBNX HAVE_OPENGL HAVE_OIT)
 		find_path(GLEXT_H_INCLUDE_DIR NAMES GL/glext.h REQUIRED)
@@ -1497,7 +1505,7 @@ if(BUILD_TESTING)
 	add_subdirectory(tests)
 endif()
 
-if(NINTENDO_SWITCH)
+if(NINTENDO_SWITCH AND NOT NINTENDO_SWITCH2)
 	if(LIBRETRO)
 		# ar names a member after the basename of the object, so extracting every
 		# archive into one directory loses whatever two of them happen to share:
