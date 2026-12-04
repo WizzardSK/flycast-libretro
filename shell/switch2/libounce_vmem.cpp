@@ -8,7 +8,7 @@
 
     Code caches come from the process's JIT: the dynarecs write through the rw
     view and run the rx view (FEAT_NO_RWX_PAGES), and flush_cache publishes
-    what was written.
+    what was written. jit_set_exec is posix_vmem.cpp's.
 
     This file is part of Flycast, GPL-2.0-or-later (see nswitch.h).
  */
@@ -57,9 +57,6 @@ void ondemand_page(void *address, unsigned size) {
 }
 
 void create_mappings(const Mapping *vmem_maps, unsigned nummaps) {
-}
-
-void jit_set_exec(void* code, size_t size, bool enable) {
 }
 
 bool prepare_jit_block(void *code_area, size_t size, void **code_area_rwx)
